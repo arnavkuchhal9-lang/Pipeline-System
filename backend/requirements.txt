@@ -1,0 +1,12 @@
+starlette>=0.40.0
+uvicorn>=0.30.0
+pydantic>=2.0.0
+python-multipart>=0.0.9
+numpy>=1.26.0
+scipy>=1.11.0
+opencv-python>=4.9.0
+scikit-learn>=1.4.0
+xgboost>=2.0.0
+# Optional EPANET/WNTR integration for extended real-world .inp studies:
+# wntr>=1.2.0
+# fastapi>=0.115.0

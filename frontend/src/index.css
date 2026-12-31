@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: #070d18;
+    color: #e2e8f0;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0b1322;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #23334d;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #334e75;
+  }
+}
+
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.pipe-flow-anim {
+  animation: flowDash 1.35s linear infinite;
+}
+
+.pipe-flow-fast {
+  animation: flowDash 0.7s linear infinite;
+}
+
+@keyframes leakPulse {
+  0%, 100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(1.65);
+  }
+}
+
+.leak-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: leakPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes radarSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.panel-card {
+  background: linear-gradient(180deg, rgba(15, 24, 42, 0.92), rgba(10, 17, 30, 0.95));
+  border: 1px solid rgba(51, 65, 85, 0.6);
+  box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.65);
+}

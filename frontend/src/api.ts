@@ -12,13 +12,19 @@ import {
   SocietyNetwork,
 } from './types';
 
-let backendAvailable: boolean | null = null;
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+const isProdWithoutApiUrl = import.meta.env.PROD && !API_BASE;
+let backendAvailable: boolean | null = isProdWithoutApiUrl ? false : null;
 
 export async function checkBackendHealth(): Promise<boolean> {
+  if (isProdWithoutApiUrl) {
+    backendAvailable = false;
+    return false;
+  }
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 900);
-    const res = await fetch('/api/health', { signal: controller.signal });
+    const timer = setTimeout(() => controller.abort(), 1500);
+    const res = await fetch(`${API_BASE}/api/health`, { signal: controller.signal });
     clearTimeout(timer);
     backendAvailable = res.ok;
     return res.ok;
@@ -32,7 +38,7 @@ export async function fetchSocieties(): Promise<SocietyNetwork[]> {
   if (backendAvailable === null) await checkBackendHealth();
   if (backendAvailable) {
     try {
-      const res = await fetch('/api/societies');
+      const res = await fetch(`${API_BASE}/api/societies`);
       if (res.ok) return await res.json();
     } catch {
       backendAvailable = false;
@@ -53,7 +59,7 @@ export async function uploadSocietyImage(
       form.append('file', file);
       form.append('name', cleanName);
       form.append('widthMeters', String(widthMeters));
-      const res = await fetch('/api/analyze-map', { method: 'POST', body: form });
+      const res = await fetch(`${API_BASE}/api/analyze-map`, { method: 'POST', body: form });
       if (res.ok) {
         const net: SocietyNetwork = await res.json();
         net.backgroundImage = dataUrl;
@@ -70,7 +76,7 @@ export async function uploadSocietyImage(
 export async function parseNetworkFile(filename: string, content: string): Promise<SocietyNetwork> {
   if (backendAvailable) {
     try {
-      const res = await fetch('/api/parse-network', {
+      const res = await fetch(`${API_BASE}/api/parse-network`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ filename, content }),
@@ -106,7 +112,7 @@ export async function injectSecretDemoLeak(
 ): Promise<{ demoToken: string; readings: Record<string, number> }> {
   if (backendAvailable) {
     try {
-      const res = await fetch('/api/demo-leak', {
+      const res = await fetch(`${API_BASE}/api/demo-leak`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -153,7 +159,7 @@ export async function revealSecretLeak(demoToken: string): Promise<RevealedLeak 
   if (localSecrets.has(demoToken)) return localSecrets.get(demoToken) ?? null;
   if (backendAvailable) {
     try {
-      const res = await fetch('/api/reveal-leak', {
+      const res = await fetch(`${API_BASE}/api/reveal-leak`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ demoToken }),
@@ -183,7 +189,7 @@ export async function runMLHybridScore(
 ): Promise<MLScoreResult | null> {
   if (!backendAvailable) return null;
   try {
-    const res = await fetch('/api/ml-score', {
+    const res = await fetch(`${API_BASE}/api/ml-score`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ network, readings, hour }),

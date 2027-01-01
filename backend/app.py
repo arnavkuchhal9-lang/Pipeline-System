@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import secrets
 from typing import Dict
 import numpy as np
@@ -185,7 +186,7 @@ routes = [
 ]
 
 app = Starlette(
-    debug=True,
+    debug=os.getenv("LEAKLENS_DEBUG", "false").lower() in ("1", "true", "yes"),
     routes=routes,
     middleware=[
         Middleware(
